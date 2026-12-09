@@ -1,0 +1,73 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The only empty path ends at zero. The first term in the successor equation vanishes at k = 0, excluding paths that would start their last up step at a negative height.",
+      "clause": "weighted-motzkin-paths",
+      "conclusion": "Induction on the length identifies the recurrence with the weighted path sum.",
+      "definitions": "The two variables X 0 and X 1 generate the coefficient ring over the integers. The recurrence partitions paths according to their last step from k−1, k or k+1.",
+      "dependencies": "MvPolynomial and natural-number recursion.",
+      "hypotheses": "Paths start at (0,0), stay at nonnegative height and use unit up and down weights. The horizontal weights are s at height zero and t at positive heights.",
+      "nonvacuity": "The first height-zero terms are 1, s and s² + 1.",
+      "quantifiers": "For every length n and nonnegative end height k.",
+      "scope_and_credit": "Johann Cigler, arXiv:2204.09910v4, Section 1, p. 1 and equation (1.1), with the weight change in Section 2, p. 9.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The Fin 0 determinant is the empty product and equals 1.",
+      "clause": "shifted-hankel-determinants",
+      "conclusion": "The resulting size-n determinant is d_m(n,t,s).",
+      "definitions": "The determinant of the Fin n matrix uses the moment at length m+i+j and height zero.",
+      "dependencies": "Matrix.of, Matrix.det and the path recurrence.",
+      "hypotheses": "The target uses the boundary-weighted recurrence and the column k = 0.",
+      "nonvacuity": "The size-one determinant is M_{m,0}(t,s).",
+      "quantifiers": "For each shift m and size n, with both indices ranging from 0 through n−1.",
+      "scope_and_credit": "Cigler, v4, equation (1.4) and the paragraph below it, p. 2, then Section 2, p. 9.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The cases r = 0 and r = 1 give 1−x and 1−tx+x².",
+      "clause": "lucas-factors",
+      "conclusion": "The two branches give A_{0,r}(x,t) with the coefficient −L_r(t) at x for r > 0.",
+      "definitions": "The Lucas recurrence uses seeds 2 and t. Polynomial.X gives the series variable x, and Polynomial.C lifts L_r(t) from the coefficient ring.",
+      "dependencies": "Polynomial.C, Polynomial.X and the Lucas recurrence.",
+      "hypotheses": "The zero-index factor is linear. Every strictly positive index uses the quadratic.",
+      "nonvacuity": "Each factor has constant coefficient 1. L_2 = t²−2 also gives the quadratic displayed in (2.2).",
+      "quantifiers": "For each natural index r, the factor has the zero-index form or the positive-index form according to r.",
+      "scope_and_credit": "Cigler, v4, equations (1.16) and (1.19), pp. 4–5. Compare (1.28) with k = 0 and (2.1)–(2.3).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For even m the last factor uses index zero. For odd m the last factor uses index one.",
+      "clause": "prescribed-denominator",
+      "conclusion": "The product realizes the exponents 1+j(m−j) in (2.3).",
+      "definitions": "Finset.range (m / 2 + 1) includes the final index. Both subtractions agree with integer subtraction because 2j ≤ m.",
+      "dependencies": "Finset.range, Finset.prod and factorA.",
+      "hypotheses": "The factors are those of (1.19) in the height-zero case.",
+      "nonvacuity": "At m = 1 the sole factor is A_{0,1}. At m = 2 the factors are A_{0,2} and A_{0,0}².",
+      "quantifiers": "For every m with one factor per integer j between 0 and ⌊m/2⌋ inclusive.",
+      "scope_and_credit": "Cigler, v4, Conjecture 2.1, equation (2.3), p. 9. Generic coprimality of numerator and product is a separate question in the TrureTuring dossier.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The preceding paragraph treats m = 0 with d_0(n,t,s) = 1. The resulting numerator for the factor 1−x is the constant 1. For positive m, the coefficient at n = 0 remains 1.",
+      "clause": "positive-shifts-series-and-degree",
+      "conclusion": "The denominator times the generating series equals R_m, whose ordinary degree is exactly binom(m+1,3)+1 because the required natDegree is positive.",
+      "definitions": "PowerSeries.mk uses coefficient n equal to d_m(n,t,s). Polynomial coercion views R_m and the denominator as formal series.",
+      "dependencies": "PowerSeries.mk, the polynomial inclusion and the formal power series unit criterion.",
+      "hypotheses": "The two weights are independent indeterminates, and the x-degree is measured over ℤ[t,s].",
+      "nonvacuity": "The product has constant coefficient 1 and is a formal-series unit. In (2.1) the generic degree-one numerator has leading coefficient s−t, which may vanish under specialization.",
+      "quantifiers": "For every positive integer m, there exists a polynomial R_m in x with coefficients in ℤ[t,s]. The series includes all n ≥ 0.",
+      "scope_and_credit": "Cigler, v4, Section 2, p. 9. The author gives m = 1, 2 in (2.1) and (2.2). The fixed TrureTuring result proves the general identity and degree.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "3872b8083fddb10cda6092951173d49a8a7a2d1afbeeb8c570124aa12e171f9b",
+  "repository": "lean4human/L4H-20261209-020045-1DE0-CiglerBoundaryMotzkinHankel",
+  "reviewer_operation": "site-review---4y0BKUsnpuhowqiKXiAXPe2CTL5HAeNOq34_Sv8mw",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The v4 formula has the same exponent, numerator ring and exact degree as v1. Section 2 states the zero-shift sequence separately, and including that shift in the degree claim would change it from zero to one. Both publication languages capture the positive-shift scope and the original weight change. The bytes of the formal Target.lean and the preparation copy match the publication request and the review digest. The exact generic degree can drop at special values. The equal-weight binomial-exponent result credited to Krattenthaler, other column questions and the separate sharpness question have distinct hypotheses or conclusions.",
+  "source_digest": "16630d16b7f0b9f5e8067eedde8fe1f8a6c7c34dfc3e85e58de363c807ee8fef",
+  "target_id": "proposition"
+}

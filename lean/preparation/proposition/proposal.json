@@ -1,0 +1,99 @@
+{
+  "clauses": [
+    {
+      "excerpt": "The weights $t$ and $s$ are independent indeterminates. For nonnegative integers $\\ell$ and $k$, let $M_{\\ell,k}(t,s)$ be the sum of the weights of paths from $(0,0)$ to $(\\ell,k)$ that stay at nonnegative height and use steps $(1,1)$, $(1,-1)$ and $(1,0)$. A path weight is the product of its step weights. The up and down steps have weight $1$, and a horizontal step has weight $s$ at height $0$ and $t$ at positive height. The empty path has weight $1$. For $n\\ge 0$, use the height-zero column to define the Hankel determinant.",
+      "id": "weighted-motzkin-paths",
+      "lean_fragment": "/-- The coefficient ring ℤ[t,s], with t at index 0 and s at index 1. -/\nabbrev CiglerBoundaryHankel.Base := MvPolynomial (Fin 2) ℤ\n\nopen CiglerBoundaryHankel\n\nnoncomputable def CiglerBoundaryHankel.tVar : Base := MvPolynomial.X 0\nnoncomputable def CiglerBoundaryHankel.sVar : Base := MvPolynomial.X 1\n\n/-- The weighted path sum to height k, decomposed by the last step. -/\nnoncomputable def CiglerBoundaryHankel.motzkin : ℕ → ℕ → Base\n  | 0, k => if k = 0 then 1 else 0\n  | n + 1, k =>\n      (if k = 0 then 0 else motzkin n (k - 1)) +\n        (if k = 0 then sVar else tVar) * motzkin n k + motzkin n (k + 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\nd_m(n,t,s)=\\det\\bigl(M_{m+i+j,0}(t,s)\\bigr)_{0\\le i,j<n},\n\\qquad d_m(0,t,s)=1.\n$$",
+      "id": "shifted-hankel-determinants",
+      "lean_fragment": "/-- The determinant of size n from the height-zero column with shift m. -/\nnoncomputable def CiglerBoundaryHankel.hankelDet (m n : ℕ) : Base :=\n  (Matrix.of fun i j : Fin n => motzkin (m + i + j) 0).det",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The factors use the Lucas polynomials of the paper.",
+      "id": "lucas-factors",
+      "lean_fragment": "noncomputable def CiglerBoundaryHankel.lucas : ℕ → Base\n  | 0 => 2\n  | 1 => tVar\n  | r + 2 => tVar * lucas (r + 1) - lucas r\n\n/-- The denominator factor A_{0,r}(x,t). -/\nnoncomputable def CiglerBoundaryHankel.factorA (r : ℕ) : Base[X] :=\n  if r = 0 then 1 - X else 1 - C (lucas r) * X + X ^ 2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\prod_{j=0}^{\\lfloor m/2\\rfloor}\n A_{0,m-2j}(x,t)^{1+j(m-j)}",
+      "id": "prescribed-denominator",
+      "lean_fragment": "noncomputable def CiglerBoundaryHankel.denominator (m : ℕ) : Base[X] :=\n  ∏ j ∈ Finset.range (m / 2 + 1), factorA (m - 2 * j) ^ (1 + j * (m - j))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every positive integer $m$, there exists a polynomial $R_m\\in\\mathbb Z[t,s][x]$ satisfying the following identity in $\\mathbb Z[t,s][[x]]$ and the displayed degree condition.\n\n$$\n\\sum_{n\\ge 0}d_m(n,t,s)x^n\n=\\frac{R_m(x,t,s)}\n{\\displaystyle\\prod_{j=0}^{\\lfloor m/2\\rfloor}\n A_{0,m-2j}(x,t)^{1+j(m-j)}},\n\\qquad\n\\deg_x R_m=\\binom{m+1}{3}+1.\n$$",
+      "id": "positive-shifts-series-and-degree",
+      "lean_fragment": "/-- Cigler, arXiv:2204.09910v4, Conjecture 2.1, equation (2.3). -/\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 1 ≤ m → ∃ R : Base[X],\n    (R : PowerSeries Base) = (denominator m : PowerSeries Base) * PowerSeries.mk (hankelDet m) ∧\n      R.natDegree = (m + 1).choose 3 + 1",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-a422f5692a1e201240698a9d55ce8a3fea81551d",
+  "reading": {
+    "en": {
+      "contribution": "For each positive shift m and two independent weights, the conjecture prescribes a denominator for the height-zero Hankel series and the exact generic x-degree of its numerator.",
+      "credit": "Johann Cigler states Conjecture 2.1 and gives the first two positive shifts. His Theorem 1.1 credits Christian Krattenthaler’s Corollary 9 for the binomial-exponent formula in the equal-horizontal-weight case. The generically weighted identity and degree are proved in the cited fixed TrureTuring result.",
+      "motivation": "The generating function of the shifted Hankel determinants is governed by explicit Lucas factors, and the exact numerator degree locates the last nonzero coefficient after multiplication by those factors.",
+      "statement": "For every positive integer $m$, there exists a polynomial $R_m\\in\\mathbb Z[t,s][x]$ satisfying the following identity in $\\mathbb Z[t,s][[x]]$ and the displayed degree condition.\n\n$$\n\\sum_{n\\ge 0}d_m(n,t,s)x^n\n=\\frac{R_m(x,t,s)}\n{\\displaystyle\\prod_{j=0}^{\\lfloor m/2\\rfloor}\n A_{0,m-2j}(x,t)^{1+j(m-j)}},\n\\qquad\n\\deg_x R_m=\\binom{m+1}{3}+1.\n$$",
+      "title": "Cigler’s Conjecture 2.1 on Hankel determinants of boundary-weighted Motzkin paths"
+    },
+    "zh": {
+      "contribution": "猜想对每个正移位和两个独立权重，给出高度零列的 Hankel 行列式生成级数的指定分母及分子在一般系数环上的精确次数。",
+      "credit": "Johann Cigler 提出猜想 2.1，并给出前两个正移位的公式。他在定理 1.1 中援引 Christian Krattenthaler 的推论 9 来证明水平步同权重时使用二项式指数的公式。所引固定版本的 TrureTuring 定理证明一般权重下的恒等式及精确分子次数。",
+      "motivation": "显式的 Lucas 因子确定移位 Hankel 行列式的生成函数递推。分子的精确次数给出生成级数乘以该因子积后的最后一个非零系数的位置。",
+      "statement": "对每个正整数 $m$，都存在多项式 $R_m\\in\\mathbb Z[t,s][x]$，使下列恒等式在 $\\mathbb Z[t,s][[x]]$ 中成立，并满足所示的次数条件。\n\n$$\n\\sum_{n\\ge 0}d_m(n,t,s)x^n\n=\\frac{R_m(x,t,s)}\n{\\displaystyle\\prod_{j=0}^{\\lfloor m/2\\rfloor}\n A_{0,m-2j}(x,t)^{1+j(m-j)}},\n\\qquad\n\\deg_x R_m=\\binom{m+1}{3}+1.\n$$",
+      "title": "Cigler 猜想 2.1：边界加权 Motzkin 路径的 Hankel 行列式"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-020045-1DE0-CiglerBoundaryMotzkinHankel",
+  "review_scope": {
+    "boundary_cases": "The empty determinant supplies the constant coefficient 1. Even shifts include the linear zero-index factor. The paper handles m = 0 separately.",
+    "correspondence": {
+      "conclusion": "The series equals a quotient by the displayed product and its numerator has exact x-degree binom(m+1,3)+1.",
+      "correspondence": "The last-step recurrence gives the weighted path sum. The determinant, Lucas factors and product match term by term. Clearing the denominator is equivalent to division by its formal-series unit.",
+      "definitions": "Section 1 supplies the paths, Hankel determinants and Lucas factors. Section 2 changes the level-step weight at height zero and uses the height-zero moments.",
+      "hypotheses": "Every positive shift m. Integer polynomial coefficients in the two independent weights.",
+      "reviewer": "site-review---4y0BKUsnpuhowqiKXiAXPe2CTL5HAeNOq34_Sv8mw",
+      "scope": "Conjecture 2.1 is the generic height-zero formula. The uniform-weight column results, the two clauses of Conjecture 2.2 and denominator sharpness are distinct statements.",
+      "source_statement": "Johann Cigler, arXiv:2204.09910v4, Conjecture 2.1, equation (2.3) and the following exact degree on p. 9. The earlier v1 already gives this formula and degree as Conjecture 2, equation (24), on p. 5."
+    },
+    "dependencies": "Cigler, arXiv:2204.09910v4, pp. 1–2, 4–5, 7 and 9. The frozen target itself uses Mathlib for multivariate polynomials, determinants and formal power series.",
+    "domains": "Nonnegative path lengths, heights and determinant sizes, positive shifts, and polynomials and formal series over ℤ[t,s].",
+    "nonvacuity": "Denominator constant coefficient 1 permits the quotient over the actual coefficient ring. The theorem fixes a positive generic degree, yielding a nonzero leading coefficient.",
+    "preparer": "site-publication-a422f5692a1e201240698a9d55ce8a3fea81551d",
+    "reviewer": "site-review---4y0BKUsnpuhowqiKXiAXPe2CTL5HAeNOq34_Sv8mw",
+    "source_sha256": "16630d16b7f0b9f5e8067eedde8fe1f8a6c7c34dfc3e85e58de363c807ee8fef",
+    "target_digest": "19110ba4694dd3a931b80c93a4d12c0befd96355f3fbc34733ab0664c0b6e6d4"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Johann Cigler"
+    ],
+    "locator": "§2, p. 9, Conjecture 2.1, equation (2.3) and the numerator degree immediately after it. 第 2 节第 9 页，猜想 2.1、式 (2.3) 及紧随其后的分子次数。",
+    "path": "README.md",
+    "prior_credit": "Cigler posed the general formula and gave the cases m = 1 and m = 2 in equations (2.1) and (2.2). His Theorem 1.1 credits Christian Krattenthaler’s Corollary 9 for the binomial-exponent denominator in the equal-weight setting. The cited TrureTuring result proves equation (2.3) and the exact generic numerator degree for every positive shift.",
+    "revision": "a422f5692a1e201240698a9d55ce8a3fea81551d",
+    "sha256": "16630d16b7f0b9f5e8067eedde8fe1f8a6c7c34dfc3e85e58de363c807ee8fef"
+  },
+  "source_digest": "16630d16b7f0b9f5e8067eedde8fe1f8a6c7c34dfc3e85e58de363c807ee8fef",
+  "sources": {
+    "README.md": {
+      "sha256": "16630d16b7f0b9f5e8067eedde8fe1f8a6c7c34dfc3e85e58de363c807ee8fef"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.LinearAlgebra.Matrix.Determinant.Basic\nimport Mathlib.RingTheory.PowerSeries.Basic\nimport Mathlib.Algebra.MvPolynomial.Basic\nimport Mathlib.Algebra.Polynomial.Degree.Defs\n\nopen Polynomial\n\n/-- The coefficient ring ℤ[t,s], with t at index 0 and s at index 1. -/\nabbrev CiglerBoundaryHankel.Base := MvPolynomial (Fin 2) ℤ\n\nopen CiglerBoundaryHankel\n\nnoncomputable def CiglerBoundaryHankel.tVar : Base := MvPolynomial.X 0\nnoncomputable def CiglerBoundaryHankel.sVar : Base := MvPolynomial.X 1\n\n/-- The weighted path sum to height k, decomposed by the last step. -/\nnoncomputable def CiglerBoundaryHankel.motzkin : ℕ → ℕ → Base\n  | 0, k => if k = 0 then 1 else 0\n  | n + 1, k =>\n      (if k = 0 then 0 else motzkin n (k - 1)) +\n        (if k = 0 then sVar else tVar) * motzkin n k + motzkin n (k + 1)\n\n/-- The determinant of size n from the height-zero column with shift m. -/\nnoncomputable def CiglerBoundaryHankel.hankelDet (m n : ℕ) : Base :=\n  (Matrix.of fun i j : Fin n => motzkin (m + i + j) 0).det\n\nnoncomputable def CiglerBoundaryHankel.lucas : ℕ → Base\n  | 0 => 2\n  | 1 => tVar\n  | r + 2 => tVar * lucas (r + 1) - lucas r\n\n/-- The denominator factor A_{0,r}(x,t). -/\nnoncomputable def CiglerBoundaryHankel.factorA (r : ℕ) : Base[X] :=\n  if r = 0 then 1 - X else 1 - C (lucas r) * X + X ^ 2\n\nnoncomputable def CiglerBoundaryHankel.denominator (m : ℕ) : Base[X] :=\n  ∏ j ∈ Finset.range (m / 2 + 1), factorA (m - 2 * j) ^ (1 + j * (m - j))\n\n/-- Cigler, arXiv:2204.09910v4, Conjecture 2.1, equation (2.3). -/\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 1 ≤ m → ∃ R : Base[X],\n    (R : PowerSeries Base) = (denominator m : PowerSeries Base) * PowerSeries.mk (hankelDet m) ∧\n      R.natDegree = (m + 1).choose 3 + 1\n",
+    "state": "preparing",
+    "target_digest": "19110ba4694dd3a931b80c93a4d12c0befd96355f3fbc34733ab0664c0b6e6d4"
+  },
+  "target_id": "proposition"
+}
